@@ -1,0 +1,22 @@
+# the built binary
+/timed-entry-ticketing-small-attractions
+/timed-entry-ticketing-small-attractions.exe
+
+# the register — somebody's ticket sales and takings, never commit them
+*-data.json
+*-data.json.tmp-*
+ticket-register.csv
+
+# THE SIGNING KEY. Anybody holding this can issue tickets your gate accepts.
+*-key.json
+*-key.json.tmp-*
+
+# scratch space used while building and testing
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

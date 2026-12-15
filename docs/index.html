@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Timed-Entry Ticketing for Small Attractions · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for a small museum, heritage home, cave or viewpoint: timed slots with a capacity that cannot be oversold, Ed25519-signed QR tickets, UPI and QR Ph payment requests the visitor pays from their own phone, and a gate scan that admits once. It requests and records payment; it does not process or verify it.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Timed-Entry Ticketing <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; experiences · India and the Philippines</p>
+    <h1>Timed-entry tickets with a hard capacity and a gate that cannot be fooled twice</h1>
+    <p class="lede">A small museum, heritage home, cave or viewpoint sells paper tickets for cash, with no capacity control and no record. This gives you slots that cannot be oversold, a signed QR ticket for each party, a UPI or GCash payment request the visitor pays from their own phone, and a gate scan that admits once and says plainly why it refused.</p>
+    <div class="who">
+      <span class="pill">Museums, heritage homes, caves, viewpoints, community-run sites</span>
+      <span class="pill reg">UPI deep link · QR Ph (EMVCo MPM) · Ed25519 · ISO/IEC 18004</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <div class="note">
+      <p><strong>This tool requests and records payment. It does not process, take or verify it.</strong> It builds a UPI link or a QR Ph code on your own machine and shows it to the visitor. The money goes from their app straight into your own account, which this tool cannot see. A ticket stays <strong>unpaid</strong> until a person looks at your bank or wallet app and confirms it here by hand. Nothing in this program ever marks a ticket paid on its own.</p>
+    </div>
+
+    <h2>What it does</h2>
+    <p>Paper tickets at a cave or a heritage home have three problems, and this tool fixes exactly those three.</p>
+
+    <p><strong>Nobody knows how many people are inside.</strong> You sell slots — 10:00 to 10:30, fifteen places — and the tool will not sell the sixteenth. The free-places check and the ticket that takes a place happen inside one lock, so two people clicking at the same instant for the last place cannot both be served. There is a test that fires twenty-four concurrent requests at a slot with one place left and asserts that exactly one succeeds.</p>
+
+    <p><strong>Nobody can tell a real ticket from a photograph of one.</strong> Every ticket is signed with the attraction's own <strong>Ed25519</strong> key over its number, slot, day, entry window, places and amount. The gate verifies that signature against the public key: it does not trust the contents of the QR, and it does not trust the stored record either — it checks the bytes that were presented. An edited ticket is refused as <em>altered</em>; a ticket signed by somebody else's key is refused as <em>signed by another key</em>, and the two are told apart rather than lumped together.</p>
+
+    <p><strong>A ticket gets used twice.</strong> The admission is a ledger entry. The second scan finds it and is refused, naming the time of the first. A signature is copyable by definition — a photograph of a valid ticket carries a valid signature — so single use comes from the register, not from the cryptography.</p>
+
+    <p>And one more, which is why the payment states are separate. <strong>A ticket that shows as paid when no money arrived</strong> is revenue straight out of the door at a community-run attraction. So <code>payment requested</code> and <code>payment confirmed by the operator</code> are two different states in the ledger. Confirming is an explicit human act, with a name against it and a box reading <em>I have looked at the attraction's own bank or wallet app and the money is there</em>. A ticket nobody confirmed is refused at the gate, loudly, naming the amount outstanding.</p>
+
+    <h2>What the gate actually says</h2>
+    <p>Never a bare yes or no. Every refusal names its reason and what to do next, and every refusal — not just every admission — is written to the ledger, because a gate that quietly discards them leaves nothing to look at when the head count and the takings disagree.</p>
+
+    <pre>REFUSED — nobody has confirmed that this was paid for.
+Ticket T-0001 is for ₱300 and ₱0 has been confirmed as received, leaving ₱300
+outstanding. A payment request is not a payment: this tool cannot see money
+arriving, so a person has to confirm it.
+  → Take the money now, confirm it on the Tickets tab, then scan again.
+
+ADMIT 2 — ticket T-0001, 09:00 slot.
+Signature verified against this attraction's key, payment confirmed, inside the
+entry window. This ticket is now spent: scanning it again will be refused.
+  → Let them in.
+
+REFUSED — this ticket has already been used.
+Ticket T-0001 was admitted at 09:05. A ticket admits its party once.
+  → A second scan of the same ticket is what a photographed or forwarded ticket
+    looks like. Sell a new ticket if they want to come in again.</pre>
+
+    <p>The rest of the refusals, each with its own wording and its own recorded outcome: <em>this ticket has been altered</em>, <em>signed by a different key</em>, <em>this ticket is not in this register</em>, <em>the ticket and the register disagree</em>, <em>this ticket was cancelled</em>, <em>this is outside the ticket's entry window</em>, <em>this is not a ticket this gate can read</em>, and <em>this gate has no key to check against</em>.</p>
+
+    <h2>Who it's for</h2>
+    <p>Privately and community-run small attractions and experiences in <strong>India</strong> and the <strong>Philippines</strong>: museums, heritage homes, caves, falls, viewpoints, lighthouses, gardens, craft workshops and guided tours — the places where one person sells the tickets, another stands at the gate, and the whole record is a paper roll and a cash box.</p>
+    <p>It suits a place that needs to cap how many people are inside at once: for safety, for a guide's group size, or because a cave passage is a cave passage.</p>
+
+    <h2>A worked example</h2>
+    <p>A viewpoint association in Banaue opens eight slots a day, half an hour apart, fifteen places in each. A family of two adults and a child arrives at the counter for the 10:00 entry.</p>
+    <ol class="steps">
+      <li>The counter picks the 10:00 slot — the list shows <code>10:00–10:30 (6 of 15 free)</code> — puts 2 against Adult and 1 against Child, and chooses GCash. The screen says <strong>₱300</strong>, and under it, <em>2 × Adult at ₱150 · 1 × Child at ₱0 — 3 places, payment not yet requested</em>.</li>
+      <li>The ticket is issued. Three places come out of the slot <em>immediately</em>, before any money moves — because if an unpaid ticket released its place, two unpaid tickets could be sold for the same seat. The ticket's QR appears, stamped <strong>PAYMENT REQUESTED — NOT PAID</strong> in red, beside the payment instruction: send ₱300 to 0917 123 4567.</li>
+      <li>The family pays from their own GCash app. Nothing happens in this tool, because this tool cannot see it.</li>
+      <li>The counter opens their own GCash app, sees ₱300 arrive, and on the Tickets tab fills in the amount, the reference, their name, and ticks <em>I have looked…</em>. The ticket becomes <strong>admissible</strong>.</li>
+      <li>At the gate, the guide scans the QR with any phone scanner and pastes it in. <strong>ADMIT 3 — ticket T-0014, 10:00 slot.</strong> The ticket is now spent.</li>
+      <li>The cousin takes a photograph of the ticket and tries it at 10:20. <strong>REFUSED — this ticket has already been used.</strong></li>
+    </ol>
+    <p>At the end of the day the Tickets tab shows the takings for the day: tickets sold, places held, how many are still awaiting payment, how many were admitted, what was confirmed net of refunds, and what is outstanding. Every one of those figures is a sum over the ledger, recomputed when you look at it.</p>
+
+    <h2>The rules it implements</h2>
+    <p>This tool implements <strong>no statutory rate, threshold, fee, limit or discount</strong>. There is nothing here for one to be wrong about. What it implements is the shape of two payment formats, and it says exactly how far that goes.</p>
+
+    <h3>UPI (India)</h3>
+    <p>The <code>upi://pay</code> deep link, per <strong>NPCI's UPI deep-linking specification</strong>, with the parameters <code>pa</code> (payee address), <code>pn</code> (payee name), <code>am</code> (amount), <code>cu</code> (currency) and <code>tn</code> (a note the payer sees). Tapping it on a phone offers every installed UPI app with the amount already filled in; the same text in a QR works from any UPI app's scanner. No <code>tr</code> or <code>mc</code> parameter is sent: those identify a registered merchant, and some apps refuse a link carrying them for an ordinary bank VPA.</p>
+
+    <h3>QR Ph (Philippines)</h3>
+    <p><strong>QR Ph</strong>, the Philippines' national QR code standard, is built on the <strong>EMVCo Merchant-Presented Mode specification</strong>: two digits of field ID, two digits of length, then the value, closed by a CRC-16/CCITT-FALSE in field 63. Your bank or e-money issuer gives you a static QR Ph code; you scan it once with any QR reader and paste the text into Settings. The tool checks its CRC, its currency (608, the peso) and its country (PH), and shows you the merchant name back so you can see it is the account you meant. For each ticket it re-issues that code with the amount in field 54 and the point-of-initiation field set to <code>12</code>, recomputing the CRC.</p>
+    <p><strong>Whether a given bank's app honours an amount added this way is up to that bank.</strong> Test it with your own account and a one-peso ticket before you rely on it at a gate.</p>
+
+    <h3>What this tool asserts about those rails, and no more</h3>
+    <p>The shape of the link or the code. It asserts <strong>no transaction limit, no fee, no settlement time and no eligibility rule</strong>. Those are set by your own bank or e-money issuer — GCash and Maya are issuers regulated by the <strong>Bangko Sentral ng Pilipinas</strong>, your UPI handle is issued by your own bank or PSP — and they change. Confirm them with your own provider.</p>
+
+    <h3>No discount is implemented</h3>
+    <p>The Philippine senior citizen and person-with-disability discounts exist under their own Acts. This tool asserts <strong>no percentage, no eligibility test and no tax treatment</strong> for them, because a wrong one at a ticket counter is worse than none at all. If you give a discount, create a tariff for it and set the rate yourself — and note that you will then have introduced a rounding decision this tool does not currently have.</p>
+
+    <h3>The QR encoding, and how far it has been checked</h3>
+    <p>The QR encoder is in this repository and uses nothing outside the Go standard library: byte mode, error-correction level M, versions 1 to 40, with the mask chosen by the penalty rules of <strong>ISO/IEC 18004</strong>.</p>
+    <p><strong>It is verified against published reference data</strong>, and the tests name which: the Reed–Solomon known vector for <code>HELLO WORLD</code> at 1-M, the level-M format words from Annex C, the version information word from Annex D, the alignment-pattern positions, and the level-M data capacity table.</p>
+    <p><strong>It has not been tested against every scanner app in the world.</strong> Reference vectors prove the bits are right. They do not prove that a particular phone's camera app will read a symbol printed small on cheap paper. Print one and scan it with the phones your visitors actually carry before you open.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o timed-entry-ticketing-small-attractions .
+./timed-entry-ticketing-small-attractions
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port, data file or key file
+./timed-entry-ticketing-small-attractions -addr 127.0.0.1:8137 \
+  -data ~/tickets.json -key ~/tickets-key.json
+
+# run the tests, including the concurrent-oversell test
+go test ./...
+go test -race ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Open <strong>Settings</strong> first: name the attraction, choose India or the Philippines, put in your UPI address or your GCash number or your static QR Ph code, and add your own tariffs — <strong>this tool ships no prices</strong>. Then open <strong>Slots</strong> and lay out a day.</p>
+
+    <h2>What it stores</h2>
+    <p>Two files, both written with owner-only permissions and both written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had.</p>
+    <p><strong>The register</strong>, at the path given by <code>-data</code>: slots, tickets, payment requests, confirmations, refunds, voids, admissions and refusals. Back it up by copying that one file.</p>
+    <p><strong>The signing key</strong>, at the path given by <code>-key</code>: the private half of the attraction's Ed25519 key. <strong>Anybody who has this file can issue tickets your gate will accept.</strong> Keep it on this machine, back it up somewhere only you can read, and never put it in a repository. Both files are in the repository's <code>.gitignore</code>. Replacing the key file invalidates every ticket already issued — they will be refused at the gate as <em>signed by another key</em>, which is what the message says and why it says it.</p>
+    <p>Names are stored locally and are <strong>never</strong> put in a ticket's QR or its signed payload, so a ticket dropped in a car park does not tell the finder who bought it.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, no payment gateway and no connection to any bank.</p>
+
+    <h2>The register is append-only</h2>
+    <p>There is no edit path and no delete path in this tool. A correction is a <strong>new entry</strong> naming the one it supersedes, and both stay visible: a refund reverses a confirmed payment rather than changing it; a void cancels a ticket and returns its places to the slot, leaving any money already confirmed on it recorded, to be refunded separately so the money and the place are two visible acts.</p>
+    <p><strong>Every total is derived by replaying the entries.</strong> Places taken in a slot, money confirmed for a day, what a visitor still owes — all sums over the ledger, recomputed each time you look. There is no stored running total anywhere, so there is nothing that can drift away from the entries it was supposed to summarise. The recording time of an entry and the day the operator asserts something happened on are two separate, separately-labelled fields.</p>
+    <p>Each entry carries the SHA-256 of the entry before it, under a version tag, so the entries form a chain, and <strong>Check the chain</strong> re-walks it and names the entry where it breaks.</p>
+    <div class="note">
+      <p><strong>What the chain proves:</strong> no entry has been altered, reordered, removed from the middle or inserted into the middle since this tool wrote it.</p>
+      <p><strong>What it does not prove:</strong> anybody holding the file can delete entries from the end, or rewrite the whole file and compute a consistent chain. It says nothing about whether a confirmed payment really arrived — only an operator looking at their own account can say that. It detects an edit, in the middle, by somebody who did not recompute the chain. That is the common case, and it is all it is for.</p>
+    </div>
+
+    <h2>Money</h2>
+    <p>Integer minor units throughout — <strong>paise</strong> in India, <strong>centavos</strong> in the Philippines — with the unit in the field name and the currency named in the interface. No currency figure in this tool is ever a binary floating-point number.</p>
+    <p><strong>Rounding: there is none, anywhere.</strong> Every amount is a sum of integer products — a tariff price times a whole number of heads. No division, no percentage and no average is applied to money, so no rounding mode can arise. An amount typed with more than two decimal places is <strong>refused rather than rounded</strong>, because an amount is something you typed and it should mean what it says.</p>
+    <p>A tariff's price is copied onto a ticket when it is issued, so changing a price later never changes what an already-issued ticket says it cost. A ticket is a receipt.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Capacity that cannot be oversold</h3>
+        <p>The free-places check and the ticket that takes a place are one locked step. Twenty-four concurrent requests at a slot with one place left: exactly one succeeds, and there is a test that proves it.</p>
+      </div>
+      <div class="feat">
+        <h3>Ed25519-signed tickets</h3>
+        <p>Signed over the number, slot, window, places and amount. The gate checks the bytes presented, not the stored record. Altered and foreign-key tickets are refused with different words.</p>
+      </div>
+      <div class="feat">
+        <h3>A ticket is spent once</h3>
+        <p>Admission is a ledger entry. The second scan finds it and names the time of the first — which is what a photographed or forwarded ticket looks like.</p>
+      </div>
+      <div class="feat">
+        <h3>Payment requested ≠ payment received</h3>
+        <p>Two states, and only a person can move a ticket between them. An unconfirmed ticket is refused at the gate with the amount outstanding named.</p>
+      </div>
+      <div class="feat">
+        <h3>UPI and QR Ph codes, built locally</h3>
+        <p>A <code>upi://pay</code> link or your own static QR Ph code re-issued for the amount, rendered as a QR by an encoder in this repository. No network, no generator website, no third party.</p>
+      </div>
+      <div class="feat">
+        <h3>Lay out a whole day</h3>
+        <p>Open at nine, close at five, a party every half hour, fifteen places each. Slots that already exist are skipped and named, never silently replaced.</p>
+      </div>
+      <div class="feat">
+        <h3>Append-only, chained</h3>
+        <p>No edit path, no delete path, no back-dating. Refunds and voids are reversing entries. Check the chain names the row where the file was changed.</p>
+      </div>
+      <div class="feat">
+        <h3>Takings replayed, never stored</h3>
+        <p>Tickets, places, awaiting payment, admitted, confirmed net of refunds, outstanding — every figure a sum over the ledger. Downloadable as a CSV for whoever keeps the books.</p>
+      </div>
+      <div class="feat">
+        <h3>Refusals are recorded too</h3>
+        <p>Every turned-away scan goes in the ledger with its reason. When the head count and the takings disagree, there is something to look at.</p>
+      </div>
+    </div>
+
+    <h2>Scope and accuracy</h2>
+    <p><strong>This tool does not take payments.</strong> Said once more because it is the thing that costs money if it is misunderstood: it produces a request, and only a person who has seen the money in their own account can confirm it. There is no webhook, no polling, no gateway and no code path anywhere in this program that confirms a payment without somebody filling in the form.</p>
+    <p><strong>One running instance enforces a slot's capacity and cannot oversell it.</strong> The guard is a mutex inside one process, held across the whole check-and-issue. <strong>Two instances pointed at the same data file would both sell the last place</strong>, because neither can see the other's lock and the second save would overwrite the first. Run one instance per attraction; if you need a second counter, point its browser at the first one's address.</p>
+    <p><strong>A ticket's signature proves two things only</strong>: the ticket was issued by whoever holds this attraction's private key, and nothing in it has been altered. It does not prove the ticket was paid for — that is the register's job — and it does not prove the ticket has not already been used. That is why a correctly signed ticket with no record in this register is refused rather than admitted: without a record there is no payment state and no spend state, so it cannot be told from one already used.</p>
+    <p><strong>The entry-window grace is yours, not a rule.</strong> Ten minutes before and fifteen after are this tool's own convention; no authority publishes an entry-window grace for a museum. Set them to what your gate actually does, or to zero to make the window exactly the slot.</p>
+    <p>It is a ticketing tool, not an accounting system, a booking site or a payment service. It takes no bookings over the internet, issues no refunds itself, files nothing, and is connected to no bank or government system. It knows only what you typed in.</p>
+
+    <details class="assumptions">
+      <summary>Every figure in this tool, and what it is based on</summary>
+      <p><strong>Entry-window grace — 10 minutes before, 15 after.</strong> This tool's own convention, editable in Settings, shown there as your setting and not as a rule. A visitor five minutes early should not be turned away, and a queue at 10:00 is still the 10:00 queue at 10:12.</p>
+      <p><strong>Ticket prices — none shipped.</strong> An entrance fee at a community-run site is set by whoever runs it, sometimes by a local resolution. There is no national figure and this tool asserts none: the starting tariffs ship at zero and you type your own.</p>
+      <p><strong>Discounts — none implemented.</strong> See above.</p>
+      <p><strong>Payment limits, fees and settlement times — none asserted.</strong> Set by your own bank or e-money issuer, and they change.</p>
+      <p><strong>Sanity caps.</strong> 5,000 places in a slot, 200 people on one ticket, 12 hours of grace, 40 tariffs. These exist so a mistyped figure is caught, not because any of them is a rule.</p>
+    </details>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

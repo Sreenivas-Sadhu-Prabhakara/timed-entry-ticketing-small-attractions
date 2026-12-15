@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Timed-Entry Ticketing for Small Attractions · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<!-- Every <option> in this file carries an explicit value="". An option with
+     no value submits its own label text, which has already cost two tools in
+     this catalogue a silent wrong export. Lists that depend on the register
+     are built in app.js, which sets .value on every option it creates, and the
+     server validates the selection again rather than trusting the form. -->
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Timed-Entry Ticketing <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; experiences · India and the Philippines</p>
+    <h1>Timed-entry tickets with a hard capacity and a gate that cannot be fooled twice</h1>
+    <p class="lede">Slots with a capacity that cannot be oversold, a signed QR ticket for each party, a UPI or GCash payment request the visitor pays from their own phone, and a gate scan that admits once and says plainly why it refused.</p>
+    <div class="who">
+      <span class="pill">Museums, heritage homes, caves, viewpoints, community-run sites</span>
+      <span class="pill reg">UPI deep link · QR Ph (EMVCo MPM)</span>
+      <span class="pill">Runs on your machine · no payments taken</span>
+    </div>
+  </section>
+
+  <p class="standing" id="standing"></p>
+  <p class="standing bad" id="chain-alarm" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="sell" aria-pressed="true">Sell a ticket</button>
+    <button type="button" data-tab="gate" aria-pressed="false">Gate</button>
+    <button type="button" data-tab="slots" aria-pressed="false">Slots</button>
+    <button type="button" data-tab="tickets" aria-pressed="false">Tickets &amp; takings</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+    <button type="button" data-tab="ledger" aria-pressed="false">Ledger</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── sell ───────── -->
+  <section class="card panel" id="panel-sell">
+    <h2>Sell a ticket</h2>
+    <p class="hint">A ticket takes its places out of the slot the moment it is issued, before any money moves. That is deliberate: if an unpaid ticket released its place, two unpaid tickets could be sold for the same seat. If the visitor walks away, void the ticket on the Tickets tab and the place goes back.</p>
+
+    <div class="row2">
+      <div class="field">
+        <label for="sell-date">Day</label>
+        <div class="inp"><input type="date" id="sell-date"></div>
+      </div>
+      <div class="field">
+        <label for="sell-slot">Slot <span class="hint">places left shown</span></label>
+        <select id="sell-slot"><option value="">— no slots on this day —</option></select>
+      </div>
+    </div>
+
+    <h3 class="sub">Who is coming in</h3>
+    <div id="sell-party"></div>
+    <p class="hint">Every head takes a place, including a free one. A guide or a resident who goes in with the party is a place in the room.</p>
+
+    <div class="row2">
+      <div class="field">
+        <label for="sell-holder">Name on the ticket <span class="hint">optional, kept locally, never in the QR</span></label>
+        <div class="inp"><input type="text" id="sell-holder" placeholder="Mrs Fernandez" maxlength="120"></div>
+      </div>
+      <div class="field">
+        <label for="sell-rail">How are they paying</label>
+        <select id="sell-rail"><option value="cash">Cash at the counter</option></select>
+      </div>
+    </div>
+
+    <div class="result-primary">
+      <div class="k">Amount due on this ticket</div>
+      <div class="v" id="sell-total">—</div>
+      <div class="sub" id="sell-breakdown">Pick a slot and a party.</div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="sell-issue">Issue the ticket</button>
+      <button class="btn ghost" type="button" id="sell-clear">Clear</button>
+    </div>
+
+    <div id="sell-result"></div>
+  </section>
+
+  <!-- ───────── gate ───────── -->
+  <section class="card panel" id="panel-gate" hidden>
+    <h2>Gate</h2>
+    <p class="hint">Scan the visitor's QR with any phone scanner and paste what it reads here, or type the code off the printed ticket. The gate checks the signature against this attraction's key, then the register for payment and for whether the ticket has already been used. A refusal always names its reason.</p>
+
+    <div class="field">
+      <label for="scan-input">The ticket code</label>
+      <textarea id="scan-input" spellcheck="false" placeholder="OMSME-TET1|T-0001|…"></textarea>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="scan-on">Scanning on <span class="hint">leave at today</span></label>
+        <div class="inp"><input type="date" id="scan-on"></div>
+      </div>
+      <div class="field">
+        <label for="scan-at">At <span class="hint">leave at now</span></label>
+        <div class="inp"><input type="time" id="scan-at"></div>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn primary wide" type="button" id="scan-go">Check this ticket</button>
+      </div>
+    </div>
+
+    <div id="scan-verdict"></div>
+
+    <h3 class="sub">Everything this gate has seen, newest first</h3>
+    <div class="tablewrap">
+      <table class="breakdown ledger" id="gate-log">
+        <thead><tr><th>#</th><th>At</th><th>Ticket</th><th>Outcome</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="gate-log-empty" hidden>No scans yet.</p>
+  </section>
+
+  <!-- ───────── slots ───────── -->
+  <section class="card panel" id="panel-slots" hidden>
+    <h2>Slots</h2>
+
+    <div class="field">
+      <label for="slots-date">Show <span class="hint">leave empty for every day</span></label>
+      <div class="inp"><input type="date" id="slots-date"></div>
+    </div>
+
+    <div class="tablewrap">
+      <table class="breakdown wide" id="slots-table">
+        <thead><tr><th>Day</th><th>Slot</th><th class="num">Capacity</th><th class="num">Taken</th><th class="num">Free</th><th>Fill</th><th class="num">Admitted</th><th>State</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="slots-empty" hidden>No slots yet. Lay out a day below.</p>
+
+    <h3 class="sub">Lay out a day</h3>
+    <p class="hint">Open at nine, close at five, a party every half hour. Slots that already exist are skipped and named — replacing one would change a capacity you may already have sold against.</p>
+    <div class="row4">
+      <div class="field">
+        <label for="day-date">Day</label>
+        <div class="inp"><input type="date" id="day-date"></div>
+      </div>
+      <div class="field">
+        <label for="day-from">First entry</label>
+        <div class="inp"><input type="time" id="day-from" value="09:00"></div>
+      </div>
+      <div class="field">
+        <label for="day-to">Last entry ends by</label>
+        <div class="inp"><input type="time" id="day-to" value="17:00"></div>
+      </div>
+      <div class="field">
+        <label for="day-capacity">Places in each slot</label>
+        <div class="inp"><input type="number" id="day-capacity" min="1" max="5000" step="1" value="15"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="day-every">A slot every <span class="hint">minutes</span></label>
+        <div class="inp"><input type="number" id="day-every" min="5" max="720" step="5" value="30"></div>
+      </div>
+      <div class="field">
+        <label for="day-length">Entry window length <span class="hint">minutes</span></label>
+        <div class="inp"><input type="number" id="day-length" min="1" max="720" step="5" value="30"></div>
+      </div>
+      <div class="field">
+        <label for="day-note">Note on every slot</label>
+        <div class="inp"><input type="text" id="day-note" maxlength="120" placeholder="guided, English"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="day-go">Open these slots</button></div>
+
+    <h3 class="sub">Or one slot on its own</h3>
+    <div class="row4">
+      <div class="field">
+        <label for="slot-date">Day</label>
+        <div class="inp"><input type="date" id="slot-date"></div>
+      </div>
+      <div class="field">
+        <label for="slot-start">Entry from</label>
+        <div class="inp"><input type="time" id="slot-start" value="10:00"></div>
+      </div>
+      <div class="field">
+        <label for="slot-end">Entry until</label>
+        <div class="inp"><input type="time" id="slot-end" value="10:30"></div>
+      </div>
+      <div class="field">
+        <label for="slot-capacity">Places</label>
+        <div class="inp"><input type="number" id="slot-capacity" min="1" max="5000" step="1" value="15"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="slot-note">Note</label>
+      <div class="inp"><input type="text" id="slot-note" maxlength="120"></div>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="slot-go">Open this slot</button></div>
+  </section>
+
+  <!-- ───────── tickets ───────── -->
+  <section class="card panel" id="panel-tickets" hidden>
+    <h2>Tickets &amp; takings</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="tickets-date">Day <span class="hint">leave empty for every day</span></label>
+        <div class="inp"><input type="date" id="tickets-date"></div>
+      </div>
+      <div class="field">
+        <label for="tickets-slot">Slot</label>
+        <select id="tickets-slot"><option value="">— every slot —</option></select>
+      </div>
+    </div>
+
+    <div class="counts" id="takings"></div>
+    <p class="hint">Every figure above is a sum over the ledger, recomputed each time you look. There is no stored running total anywhere in this tool, so nothing can drift away from the entries it summarises. <a href="/api/register.csv" id="csv-link">Download this register as a CSV</a>.</p>
+
+    <div class="tablewrap">
+      <table class="breakdown wide" id="tickets-table">
+        <thead><tr><th>Ticket</th><th>Slot</th><th class="num">In</th><th>Status</th><th class="num">Due</th><th class="num">Confirmed</th><th class="num">Outstanding</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="tickets-empty" hidden>No tickets for this day.</p>
+
+    <div id="ticket-detail"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+
+    <h3 class="sub">The attraction</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="set-name">Name <span class="hint">goes on the payment request</span></label>
+        <div class="inp"><input type="text" id="set-name" maxlength="120" placeholder="Hill Cave Trust"></div>
+      </div>
+      <div class="field">
+        <label for="set-market">Country <span class="hint">sets the currency and the payment rails</span></label>
+        <select id="set-market">
+          <option value="IN">India — rupees, UPI</option>
+          <option value="PH">Philippines — pesos, QR Ph and GCash</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="set-place">Where it is <span class="hint">for your own reference</span></label>
+      <div class="inp"><input type="text" id="set-place" maxlength="120"></div>
+    </div>
+
+    <h3 class="sub">How visitors pay you</h3>
+    <p class="hint">These details are only ever used to build a link or a code on this machine. Nothing is sent anywhere, no account is opened, and this tool never sees whether a payment arrived.</p>
+    <div class="field" id="field-upi">
+      <label for="set-upi">UPI address <span class="hint">India — looks like name@bank</span></label>
+      <div class="inp"><input type="text" id="set-upi" maxlength="200" placeholder="cave.trust@okicici" spellcheck="false"></div>
+    </div>
+    <div class="field" id="field-qrph">
+      <label for="set-qrph">Static QR Ph payload <span class="hint">Philippines — scan your bank's printed code with any QR reader and paste the text</span></label>
+      <div class="inp"><input type="text" id="set-qrph" maxlength="1000" placeholder="00020101021129…6304XXXX" spellcheck="false"></div>
+    </div>
+    <div class="field" id="field-wallet">
+      <label for="set-wallet">GCash or Maya number <span class="hint">Philippines — 0917 123 4567</span></label>
+      <div class="inp"><input type="text" id="set-wallet" maxlength="30" placeholder="0917 123 4567"></div>
+    </div>
+
+    <h3 class="sub">The entry window</h3>
+    <p class="hint">How far either side of a slot the gate still admits a ticket. This is your own setting, not a rule from anybody: no authority publishes an entry-window grace for a museum. Set both to zero and the window is exactly the slot.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="set-grace-before">Minutes early still admitted</label>
+        <div class="inp"><input type="number" id="set-grace-before" min="0" max="720" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="set-grace-after">Minutes late still admitted</label>
+        <div class="inp"><input type="number" id="set-grace-after" min="0" max="720" step="1"></div>
+      </div>
+    </div>
+    <div class="btnrow"><button class="btn primary" type="button" id="set-save">Save settings</button></div>
+
+    <h3 class="sub">Your tariffs</h3>
+    <p class="hint">Your own prices. This tool ships none and asserts none — an entrance fee at a community-run site is set by whoever runs it. If you give a statutory discount, make a tariff for it and set the rate yourself: this tool implements no discount percentage, no eligibility test and no tax treatment, because getting one of those wrong at a ticket counter is worse than not offering it.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="tariff-table">
+        <thead><tr><th>Code</th><th>Label</th><th class="num">Price</th><th>Note</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="row4">
+      <div class="field">
+        <label for="tariff-code">Code</label>
+        <div class="inp"><input type="text" id="tariff-code" maxlength="40" placeholder="student"></div>
+      </div>
+      <div class="field">
+        <label for="tariff-label">Label</label>
+        <div class="inp"><input type="text" id="tariff-label" maxlength="120" placeholder="Student with ID"></div>
+      </div>
+      <div class="field">
+        <label for="tariff-price">Price <span class="hint" id="tariff-price-hint"></span></label>
+        <div class="inp"><input type="text" id="tariff-price" placeholder="80" inputmode="decimal"></div>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn ghost wide" type="button" id="tariff-save">Add or update</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="tariff-note">Note on this tariff</label>
+      <div class="inp"><input type="text" id="tariff-note" maxlength="200"></div>
+    </div>
+
+    <h3 class="sub">The ticket-signing key</h3>
+    <div class="keyline" id="key-line"></div>
+    <p class="hint">Every ticket is signed with this key, and the gate verifies against it. The private half lives in the key file beside your data file and goes nowhere else; the public half below is meant to be published, so anybody can check a ticket with ordinary tools. <strong>Replacing the key file invalidates every ticket already issued.</strong> <a href="/api/publickey.pem">Download the public key as PEM</a>.</p>
+  </section>
+
+  <!-- ───────── ledger ───────── -->
+  <section class="card panel" id="panel-ledger" hidden>
+    <h2>The ledger</h2>
+    <p class="hint">Append-only. There is no edit path and no delete path in this tool: a mistake is corrected by a new entry that names the one it supersedes, and both stay visible. Each entry carries the SHA-256 of the one before it, so an entry changed in the file breaks the chain at that row.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="verify-go">Check the chain</button>
+    </div>
+    <div id="verify-result"></div>
+    <div class="tablewrap">
+      <table class="breakdown ledger" id="ledger-table">
+        <thead><tr><th>#</th><th>Recorded</th><th>Entry</th><th>What</th><th>Hash</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="note">
+    <p><strong>This tool requests and records payment. It does not process, take or verify it.</strong> It builds a UPI link or a QR Ph code on this machine and shows it to the visitor; the money goes from their app straight into your own account, which this tool cannot see. A ticket stays unpaid until a person looks at your bank or wallet app and confirms it here by hand. Nothing in this program marks a ticket paid on its own.</p>
+    <p>One running instance enforces a slot's capacity and cannot oversell it. <strong>Two instances pointed at the same data file would both sell the last place</strong>, because neither can see the other. Run one, and point a second counter's browser at the first one's address.</p>
+    <p>A ticket's signature proves the ticket was issued by whoever holds this attraction's key and that nothing in it has been altered. It does <em>not</em> prove it was paid for, and it does not prove it has not already been used — a photograph of a valid ticket carries a valid signature. Payment and single use are enforced by the register, which is why a ticket with no record here is refused however good its signature is.</p>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

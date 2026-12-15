@@ -1,0 +1,117 @@
+/* Timed-entry ticketing — the few components the shared kit does not carry:
+   the standing payment banner, slot capacity bars, ticket status chips, the
+   gate verdict panel and the ledger table. Everything is built from the kit's
+   own tokens so light and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint, .hint-block { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn:disabled:hover { filter: none; }
+.btn.small { font-size: .8rem; padding: 6px 10px; }
+.btn.danger { background: var(--surface); border-color: var(--bad); color: var(--bad); }
+
+/* The standing truth about payments. It is not decoration: it sits above
+   everything, in every theme, and it never goes away. */
+.standing {
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+  border-left: 4px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+  border-radius: var(--radius); padding: 12px 16px; margin: 18px 0 0; font-size: .86rem; color: var(--ink-2);
+}
+.standing strong { color: var(--ink); }
+.standing.bad { border-color: var(--bad); border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.row4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 720px) { .row2, .row3, .row4 { grid-template-columns: 1fr; } }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 110px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .7rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); } .counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); } .counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); } .counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* status chips — the one word, derived */
+.chip { display: inline-block; font-family: var(--mono); font-size: .7rem; padding: 3px 8px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+  white-space: nowrap; }
+.chip.awaiting-payment { border-color: var(--bad); color: var(--bad); }
+.chip.admissible { border-color: var(--ok); color: var(--ok); }
+.chip.admitted { border-color: var(--line-2); color: var(--ink-3); }
+.chip.voided { border-color: var(--line-2); color: var(--ink-3); text-decoration: line-through; }
+.chip.full { border-color: var(--bad); color: var(--bad); }
+.chip.closed { border-color: var(--line-2); color: var(--ink-3); }
+
+/* Slot fill. A native <meter> carries its value in an attribute, so the bar
+   needs no inline style — which the page's own CSP (style-src 'self') forbids. */
+meter.fill { width: 100%; min-width: 70px; height: 9px; }
+
+.btn.wide { width: 100%; }
+@media (max-width: 620px) { #data-file { display: none; } }
+.seen { display: block; font-size: .85rem; color: var(--ink-2); margin: 8px 0; }
+
+.tablewrap { overflow-x: auto; }
+.breakdown.wide { min-width: 720px; }
+.breakdown td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+
+/* the issued ticket and the payment request, side by side */
+.issued { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 16px; }
+@media (min-width: 760px) { .issued { grid-template-columns: 1fr 1fr; } }
+.codecard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 16px; }
+.codecard h3 { margin: 0 0 4px; font-size: .95rem; }
+.codecard .qr { display: block; width: 100%; max-width: 240px; margin: 10px auto; background: #fff;
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+.codecard .mono { font-family: var(--mono); font-size: .68rem; color: var(--ink-3); word-break: break-all;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin-top: 8px; }
+.codecard .stamp { font-family: var(--mono); font-size: .72rem; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; padding: 5px 9px; border-radius: 6px; display: inline-block; }
+.codecard .stamp.unpaid { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: var(--bad);
+  border: 1px solid var(--bad); }
+.codecard .stamp.paid { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok);
+  border: 1px solid var(--ok); }
+
+/* the gate verdict — the loudest thing in the tool */
+.verdict { border-radius: var(--radius); padding: 18px 20px; margin: 16px 0; border: 2px solid var(--line); }
+.verdict .head { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; }
+.verdict .why { font-size: .9rem; color: var(--ink-2); margin: 0 0 8px; }
+.verdict .do { font-size: .88rem; font-weight: 600; margin: 0; }
+.verdict .code { font-family: var(--mono); font-size: .72rem; color: var(--ink-3); margin-top: 10px; }
+.verdict.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.verdict.ok .head { color: var(--ok); }
+.verdict.no { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+.verdict.no .head { color: var(--bad); }
+
+#scan-input { font-family: var(--mono); font-size: .8rem; min-height: 76px; width: 100%;
+  padding: 11px 13px; border-radius: 9px; border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--ink); resize: vertical; }
+#scan-input:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+
+/* party lines on the sell screen */
+.party { display: grid; grid-template-columns: 1fr 110px; gap: 10px; align-items: end; margin-bottom: 8px; }
+.party .field { margin: 0; }
+
+/* the ledger */
+.ledger { font-family: var(--mono); font-size: .76rem; }
+.ledger td { vertical-align: top; }
+.ledger .k { font-weight: 700; }
+.ledger .hashy { color: var(--ink-3); }
+.ledger tr.refused .k { color: var(--bad); }
+.ledger tr.admitted .k { color: var(--ok); }
+
+.keyline { font-family: var(--mono); font-size: .78rem; color: var(--ink-2);
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
